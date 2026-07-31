@@ -1,0 +1,44 @@
+# Build outputs
+*.exe
+*.out
+*.o
+*.obj
+*.exp
+*.lib
+*.pdb
+*.ilk
+build/
+cmake-build-*/
+
+# CUDA intermediate files
+*.cubin
+*.fatbin
+*.ptx
+*.gpu
+*.i
+*.ii
+tmpxft_*
+
+# IDE / Editor
+.vs/
+.vscode/
+*.suo
+*.user
+*.sln
+*.vcxproj*
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Dataset files (download locally, don't commit large logs)
+datasets/*.log
+
+# Python
+__pycache__/
+*.pyc
