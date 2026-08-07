@@ -1,3 +1,6 @@
+//cd C:\Users\dhyey\Desktop\HYPE
+//.\log_analytics.exe
+
 <div align="center">
 
 # ⚡ HYPE — High-Throughput Log Stream Parser & Analytics Engine
