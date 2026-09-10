@@ -1,3 +1,4 @@
+Run this in terminal:
 # Apache (10M lines) — will be the largest file (~2 GB)
 python generate_sample_logs.py --format apache --lines 10000000
 # Generic (10M lines) — ~950 MB
