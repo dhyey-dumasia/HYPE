@@ -1,5 +1,13 @@
-//cd C:\Users\dhyey\Desktop\HYPE
-//.\log_analytics.exe
+# Apache (10M lines) — will be the largest file (~2 GB)
+python generate_sample_logs.py --format apache --lines 10000000
+# Generic (10M lines) — ~950 MB
+python generate_sample_logs.py --format generic --lines 10000000
+# HDFS (10M lines) — ~1.2 GB
+python generate_sample_logs.py --format hdfs --lines 10000000
+# Syslog (10M lines) — ~1.1 GB
+python generate_sample_logs.py --format syslog --lines 10000000
+.\log_analytics.exe datasets\sample_apache.log apache
+.\log_analytics.exe datasets\sample_generic.log generic
 
 <div align="center">
 
@@ -23,7 +31,7 @@
 ┌──────────────────────────────────────────────────────────────┐
 │                        CPU (Host)                            │
 │                                                              │
-│   ┌─────────────────┐       ┌──────────────────────────┐    │
+│   ┌──────────────────┐       ┌──────────────────────────┐    │
 │   │  Log Generator   │       │     Log File Parser      │    │
 │   │  (synthetic)     │       │  Apache │ HDFS │ Syslog  │    │
 │   └────────┬─────────┘       └────────────┬─────────────┘    │
@@ -32,9 +40,9 @@
 │                       ▼                                      │
 │              ┌──────────────────┐                            │
 │              │  LogSoA (SoA)    │   Structure-of-Arrays      │
-│              │  ids[]           │   for coalesced GPU         │
-│              │  levels[]        │   memory access             │
-│              │  response_times[]│                             │
+│              │  ids[]           │   for coalesced GPU        │
+│              │  levels[]        │   memory access            │
+│              │  response_times[]│                            │
 │              └────────┬─────────┘                            │
 └───────────────────────┼──────────────────────────────────────┘
                         │ H2D Transfer (cudaMemcpy)
@@ -42,11 +50,11 @@
 │                       ▼            GPU (Device)              │
 │              ┌──────────────────┐                            │
 │              │ analyzeLogsKernel│  1 thread per log record   │
-│              │                  │  256 threads/block          │
-│              │  • atomicAdd     │  Coalesced global reads     │
-│              │    error_count   │                             │
-│              │    warn_count    │                             │
-│              │    response_sum  │                             │
+│              │                  │  256 threads/block         │
+│              │  • atomicAdd     │  Coalesced global reads    │
+│              │    error_count   │                            │
+│              │    warn_count    │                            │
+│              │    response_sum  │                            │
 │              └────────┬─────────┘                            │
 └───────────────────────┼──────────────────────────────────────┘
                         │ D2H Transfer (3 scalars)
