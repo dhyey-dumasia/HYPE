@@ -1,15 +1,3 @@
-Run this in terminal:
-# Apache (10M lines) — will be the largest file (~2 GB)
-python generate_sample_logs.py --format apache --lines 10000000
-# Generic (10M lines) — ~950 MB
-python generate_sample_logs.py --format generic --lines 10000000
-# HDFS (10M lines) — ~1.2 GB
-python generate_sample_logs.py --format hdfs --lines 10000000
-# Syslog (10M lines) — ~1.1 GB
-python generate_sample_logs.py --format syslog --lines 10000000
-.\log_analytics.exe datasets\sample_apache.log apache
-.\log_analytics.exe datasets\sample_generic.log generic
-
 <div align="center">
 
 # ⚡ HYPE — High-Throughput Log Stream Parser & Analytics Engine
@@ -28,39 +16,20 @@ python generate_sample_logs.py --format syslog --lines 10000000
 
 ## 🏗️ Architecture
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                        CPU (Host)                            │
-│                                                              │
-│   ┌──────────────────┐       ┌──────────────────────────┐    │
-│   │  Log Generator   │       │     Log File Parser      │    │
-│   │  (synthetic)     │       │  Apache │ HDFS │ Syslog  │    │
-│   └────────┬─────────┘       └────────────┬─────────────┘    │
-│            │                              │                  │
-│            └──────────┬───────────────────┘                  │
-│                       ▼                                      │
-│              ┌──────────────────┐                            │
-│              │  LogSoA (SoA)    │   Structure-of-Arrays      │
-│              │  ids[]           │   for coalesced GPU        │
-│              │  levels[]        │   memory access            │
-│              │  response_times[]│                            │
-│              └────────┬─────────┘                            │
-└───────────────────────┼──────────────────────────────────────┘
-                        │ H2D Transfer (cudaMemcpy)
-┌───────────────────────┼──────────────────────────────────────┐
-│                       ▼            GPU (Device)              │
-│              ┌──────────────────┐                            │
-│              │ analyzeLogsKernel│  1 thread per log record   │
-│              │                  │  256 threads/block         │
-│              │  • atomicAdd     │  Coalesced global reads    │
-│              │    error_count   │                            │
-│              │    warn_count    │                            │
-│              │    response_sum  │                            │
-│              └────────┬─────────┘                            │
-└───────────────────────┼──────────────────────────────────────┘
-                        │ D2H Transfer (3 scalars)
-                        ▼
-                 Analytics Results
+```mermaid
+flowchart LR
+    subgraph Host ["CPU (Host)"]
+        GEN["Log Generator\n(Synthetic)"] --> SOA["LogSoA\nStructure-of-Arrays\nids[] · levels[] · response_times[]"]
+        PAR["Log File Parser\nApache · HDFS · Syslog · Generic"] --> SOA
+    end
+
+    SOA -->|"H2D Transfer (cudaMemcpy)"| KERNEL
+
+    subgraph Device ["GPU (Device)"]
+        KERNEL["analyzeLogsKernel\n1 thread/record · 256 threads/block\nCoalesced global reads · atomicAdd"]
+    end
+
+    KERNEL -->|"D2H Transfer (3 scalars)"| OUT["Analytics Results\nErrors · Warnings · Avg Latency"]
 ```
 
 ## ✨ Features
@@ -212,6 +181,13 @@ For each log record (1 thread per log):
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
+
+## 👤 Author
+
+**Dhyey Dumasia**
+- GitHub: [@dhyey-dumasia](https://github.com/dhyey-dumasia)
+- Portfolio: [dhyeydumasia.netlify.app](https://dhyeydumasia.netlify.app/)
+- LinkedIn: [Dhyey Dumasia](https://www.linkedin.com/in/dhyey-dumasia-6b789931b/)
 
 ## 🙏 Acknowledgments
 
